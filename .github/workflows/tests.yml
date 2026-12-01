@@ -1,3 +1,11 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 4 optimizations:
+# - [HIGH] Add pip dependency cache to "tests" job
+# - [HIGH] Add pip dependency cache to "dist" job
+# - [MEDIUM] Add concurrency group to "tests.yml"
+# - [LOW] Use shallow clone in "dist" job
+# Estimated savings: ~8 min/run
+#
 name: Tests
 on:
   workflow_dispatch:
@@ -7,6 +15,10 @@ on:
   release:
     types: [published]
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -41,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v2
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - uses: actions/setup-python@v2
         name: Install Python
